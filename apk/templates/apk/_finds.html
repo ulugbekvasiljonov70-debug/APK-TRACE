@@ -1,0 +1,6 @@
+{% load ui_i18n %}<span class="finds">
+  {% if item.ip_count %}<span class="find" title="{% t 'IP manzil' %}"><span class="find__key">IP</span>{{ item.ip_count }}</span>{% endif %}
+  {% if item.domain_count %}<span class="find" title="{% t 'Domen' %}"><span class="find__key">{% t "Domen" %}</span>{{ item.domain_count }}</span>{% endif %}
+  {% if item.telegram_count %}<span class="find" title="{% t 'Telegram ID' %}"><span class="find__key">TG</span>{{ item.telegram_count }}</span>{% endif %}
+  {% if not item.ip_count and not item.domain_count and not item.telegram_count %}<span class="muted" title="{% t 'Hali topilma kiritilmagan.' %}">—</span>{% endif %}
+</span>

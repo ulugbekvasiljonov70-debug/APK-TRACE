@@ -1,0 +1,397 @@
+{% extends "app/base.html" %}
+{% load static ui_i18n %}
+
+{% block title %}#{{ submission.pk }} {{ submission.file_name }}{% endblock %}
+
+{% block nav_extra %}
+{% if submission.status == "empty" %}
+<a href="{% url 'apk:empty_list' %}" class="side-link side-link--back">&larr; {% t "Bo'sh APKlar" %}</a>
+{% else %}
+<a href="{% url 'apk:submission_list' %}" class="side-link side-link--back">&larr; {% t "Jadval" %}</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="work-page">
+
+  {# --- Sarlavha: qaysi APK, qaysi bosqich, asosiy amallar --- #}
+  <section class="work-head" aria-labelledby="workTitle">
+    <div class="work-head__top">
+      <h1 class="work-head__title" id="workTitle">
+        <span>APK #{{ submission.pk }}</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="work-head__file">{{ submission.file_name }}</span>
+        <span class="sep" aria-hidden="true">·</span>
+        {% if submission.is_link %}
+          <span class="work-head__meta">{% t "Havola" %}</span>
+        {% else %}
+          <span class="work-head__meta">{{ submission.file_size_display }}</span>
+        {% endif %}
+        <span class="status {{ submission.status_color }}">{{ submission.status_label }}</span>
+      </h1>
+
+      <div class="work-head__actions">
+        {% if can_claim %}
+          <form method="post" action="{% url 'apk:submission_claim' submission.pk %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--primary">{% t "Ishni olish" %}</button>
+          </form>
+        {% endif %}
+
+        {% if can_edit %}
+          {% t "Ish qaytarib berilsinmi? Boshqa kursant olishi mumkin bo'ladi." as release_confirm %}
+          <form method="post" action="{% url 'apk:submission_release' submission.pk %}" class="inline-form" data-confirm="{{ release_confirm }}">
+            {% csrf_token %}
+            <button type="submit" class="btn">{% t "Qaytarib berish" %}</button>
+          </form>
+          {% t "Tahlil izohi saqlanmagan. Izohsiz yuborilsinmi?" as note_guard %}
+          <form method="post" action="{% url 'apk:submission_send' submission.pk %}" class="inline-form" data-guard-note="{{ note_guard }}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--primary"{% if not finding_total or not submission.apk_type %} disabled title="{% t 'Avval APK turini tanlang va kamida bitta qiymat kiriting' %}"{% endif %}>{% t "Chilonzorga yuborish" %}</button>
+          </form>
+        {% endif %}
+
+        {% if can_restore_empty %}
+          <form method="post" action="{% url 'apk:submission_restore_empty' submission.pk %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn">{% t "Tahlilga qaytarish" %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="work-head__bottom">
+      <p class="work-head__owner">
+        {% if submission.assigned_to %}
+          {% t "Kursant" %}: <strong>{{ submission.assigned_to }}</strong>
+        {% else %}
+          {% t "Hali hech kimga biriktirilmagan" %}
+        {% endif %}
+        {% if submission.review_assigned_to %} · {% t "Chilonzor xodimi" %}: <strong>{{ submission.review_assigned_to }}</strong>{% endif %}
+        · {% t "Kelgan" %}: {% timeago submission.created_at %}
+        {% if submission.return_count %} · {% t "Qaytarilgan" %}: {{ submission.return_count }} {% t "marta" %}{% endif %}
+      </p>
+
+      <div class="work-head__actions">
+        {% if submission.is_link %}
+          <a href="{{ submission.source_url }}" class="btn btn--sm" target="_blank" rel="noopener noreferrer">{% t "Havolani ochish" %}</a>
+        {% else %}
+          <a href="{% url 'apk:submission_download' submission.pk %}" class="btn btn--sm">{% t "Yuklab olish" %}</a>
+        {% endif %}
+        {% if can_manage %}
+          {% t "APK fayl va ish butunlay o'chirilsinmi?" as delete_confirm %}
+          <form method="post" action="{% url 'apk:submission_delete' submission.pk %}" class="inline-form" data-confirm="{{ delete_confirm }}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--sm btn--danger">{% t "O'chirish" %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <p class="notice notice--warning" role="note">
+      <span aria-hidden="true">&#9888;</span>
+      <span>{% t "Bu fayl zararli bo'lishi mumkin. Faqat himoyalangan muhitda (virtual mashina, emulyator) oching." %}</span>
+    </p>
+  </section>
+
+  {% if steps %}
+    <ol class="work-steps" aria-label="{% t 'Ish bosqichlari' %}">
+      {% for step in steps %}
+        <li class="work-step is-{{ step.state }}{% if step.state == 'current' and submission.status == 'returned' %} is-returned{% endif %}"{% if step.state == 'current' %} aria-current="step"{% endif %}>
+          <span class="work-step__dot" aria-hidden="true">{% if step.state == "done" %}&#10003;{% else %}{{ forloop.counter }}{% endif %}</span>
+          <span>{{ step.label }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+
+  {% if can_edit %}
+    <section class="send-check" aria-labelledby="sendCheckTitle">
+      <h2 id="sendCheckTitle">{% t "Yuborishdan oldin" %}</h2>
+      <ul>
+        <li class="{% if submission.apk_type %}is-ok{% endif %}"><a href="#apkTypeSelect">{% t "APK turi tanlangan" %}</a></li>
+        <li class="{% if finding_total %}is-ok{% endif %}"><a href="#findingsForm">{% t "Kamida bitta topilma bor" %}</a></li>
+        <li class="is-optional{% if submission.analysis_note %} is-ok{% endif %}" data-note-check><a href="#{{ note_form.analysis_note.id_for_label }}">{% t "Izoh yozilgan (ixtiyoriy)" %}</a></li>
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if submission.status == "empty" %}
+    <p class="notice notice--info" role="note">
+      <span>{% t "Bu APK ichi bo'sh deb belgilangan va «Bo'sh APKlar» bo'limida turibdi." %}</span>
+      <a href="{% url 'apk:empty_list' %}">{% t "Bo'sh APKlar" %}</a>
+    </p>
+  {% endif %}
+
+  {# --- Chilonzor qaytargan bo'lsa: kamchiliklar --- #}
+  {% if submission.status == "returned" and submission.review_note %}
+    <section class="return-note" role="alert">
+      <div class="return-note__head">
+        {% t "Chilonzor kamchiliklarni yozdi" %}
+        <span class="meta">{{ submission.reviewed_by|default:"" }} · {% timeago submission.reviewed_at %}</span>
+      </div>
+      <p>{{ submission.review_note|linebreaksbr }}</p>
+    </section>
+  {% endif %}
+
+  {# --- Qabul qilingan: Chilonzor bergan ball --- #}
+  {% if submission.status == "accepted" and submission.score %}
+    <section class="score-note">
+      <span class="score-note__value score-pick__item--{{ submission.score }}"><span>{{ submission.score }}</span></span>
+      <div>
+        <strong>{% t "Chilonzor bahosi" %}: {{ submission.score }} / 10</strong>
+        <span class="meta">{{ submission.reviewed_by|default:"" }} · {% timeago submission.reviewed_at %}{% if submission.review_note %} · {{ submission.review_note }}{% endif %}</span>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if can_assign_review %}
+    <section class="card">
+      <div class="card__head">
+        <h2>{% t "Chilonzor xodimiga biriktirish" %}</h2>
+        {% if submission.review_assigned_to %}<span class="meta">{% t "Hozir biriktirilgan" %}: {{ submission.review_assigned_to }}</span>{% endif %}
+      </div>
+      {% if review_workers %}
+        <form method="post" action="{% url 'apk:submission_assign_review' submission.pk %}">
+          {% csrf_token %}
+          <div class="card__body">
+            <div class="field">
+              <label for="{{ review_assignment_form.reviewer.id_for_label }}">{{ review_assignment_form.reviewer.label }}</label>
+              {{ review_assignment_form.reviewer }}
+            </div>
+          </div>
+          <div class="card__foot">
+            <button type="submit" class="btn btn--primary">{% t "Biriktirish" %}</button>
+          </div>
+        </form>
+      {% else %}
+        <div class="card__body"><p class="muted">{% t "Chilonzor guruhida biriktirish mumkin bo'lgan faol xodim topilmadi." %}</p></div>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {# --- Chilonzor qarori --- #}
+  {% if can_review %}
+    <section class="card">
+      <div class="card__head">
+        <h2>{% t "Chilonzor qarori" %}</h2>
+        <span class="meta">{% t "Qaytarishda kamchiliklarni yozish shart" %}</span>
+      </div>
+      <form method="post" action="{% url 'apk:submission_review' submission.pk %}">
+        {% csrf_token %}
+        <div class="card__body">
+          <fieldset class="score-pick">
+            <legend>{% t "Kursantga ball (qabul qilishda majburiy)" %}</legend>
+            <div class="score-pick__row">
+              {% for value in score_choices %}
+                <label class="score-pick__item score-pick__item--{{ value }}">
+                  <input type="radio" name="score" value="{{ value }}" class="sr-only">
+                  <span>{{ value }}</span>
+                </label>
+              {% endfor %}
+            </div>
+            <span class="field__help">{% t "1-3: ko'p kamchilik · 4-6: qoniqarli · 7-8: yaxshi · 9-10: a'lo" %}</span>
+          </fieldset>
+          <div class="field">
+            <label for="{{ review_form.note.id_for_label }}">{{ review_form.note.label }}</label>
+            {{ review_form.note }}
+          </div>
+        </div>
+        <div class="card__foot">
+          <button type="submit" name="decision" value="return" class="btn btn--danger">{% t "Qaytarish" %}</button>
+          <button type="submit" name="decision" value="accept" class="btn btn--primary">{% t "Qabul qilish" %}</button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+
+  {# --- Botdan kelgan ma'lumot --- #}
+  <section class="card">
+    <div class="card__head"><h2>{% t "Botdan kelgan ma'lumot" %}</h2></div>
+    <div class="card__body">
+      <dl class="meta-grid">
+        <div><dt>{% t "Manba turi" %}</dt><dd>{{ submission.get_source_type_display }}</dd></div>
+        <div><dt>{% t "Yuborgan profil" %}</dt><dd>{{ submission.sender_name|default:"-" }}</dd></div>
+        <div><dt>Username</dt><dd>{{ submission.sender_username_display|default:"-" }}</dd></div>
+        <div><dt>User ID</dt><dd class="mono">{{ submission.sender_user_id|default_if_none:"-" }}</dd></div>
+        <div><dt>{% t "Guruh nomi" %}</dt><dd>{{ submission.chat_title|default:"-" }}</dd></div>
+        <div><dt>{% t "Guruh turi" %}</dt><dd>{{ submission.chat_type|default:"-" }}</dd></div>
+        <div><dt>Chat ID</dt><dd class="mono">{{ submission.chat_id|default_if_none:"-" }}</dd></div>
+        {% if submission.source_hash %}<div><dt>{% t "MVD hash qiymati" %}</dt><dd class="mono">{{ submission.source_hash }}</dd></div>{% endif %}
+        {% if submission.source_created_at %}<div><dt>{% t "MVDdagi yaratilgan vaqt" %}</dt><dd>{{ submission.source_created_at|date:"d.m.Y H:i" }}</dd></div>{% endif %}
+        {% if submission.source_url %}<div><dt>{% t "Havola" %}</dt><dd><a href="{{ submission.source_url }}" target="_blank" rel="noopener noreferrer">{{ submission.source_url }}</a></dd></div>{% endif %}
+      </dl>
+
+      {% if same_file_submissions %}
+        <div class="dup-note notice notice--info">
+          <span>{% if submission.is_link %}{% t "Bu havola oldin ham kelgan" %}{% else %}{% t "Bu fayl oldin ham kelgan" %}{% endif %}:</span>
+          {% for item in same_file_submissions %}
+            <a href="{% url 'apk:submission_detail' item.pk %}">#{{ item.pk }}</a>{% if not forloop.last %},{% endif %}
+          {% endfor %}
+          {% if same_file_finding_count and can_edit %}
+            <form method="post" action="{% url 'apk:findings_copy' submission.pk %}" class="inline-form">
+              {% csrf_token %}
+              <button type="submit" class="btn btn--sm">{% t "Oldingi topilmalarni ko'chirish" %}</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {# --- APK turi: kursant ro'yxatdan tanlaydi --- #}
+  <section class="card apk-type-card">
+    <div class="card__head"><h2>{% t "APK turi" %}</h2>{% if can_edit %}<span class="meta">{% t "Chilonzorga yuborishdan oldin tanlash shart" %}</span>{% endif %}</div>
+    <div class="card__body">
+      {% if can_edit %}
+        <form method="post" action="{% url 'apk:submission_apk_type' submission.pk %}" class="apk-type-form">
+          {% csrf_token %}
+          <label for="apkTypeSelect" class="sr-only">{% t "APK turi" %}</label>
+          <select id="apkTypeSelect" name="apk_type" class="form-input" required>
+            <option value="">{% t "— APK turini tanlang —" %}</option>
+            {% for code, label in apk_type_choices %}
+              <option value="{{ code }}"{% if code == submission.apk_type %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn">{% t "Saqlash" %}</button>
+        </form>
+        <div class="empty-zone">
+          <span><strong>{% t "APK ichi bo'shmi?" %}</strong> <span class="meta">{% t "Tahlil qiladigan narsa bo'lmasa, shu tugmani bosing." %}</span></span>
+          {% t "APK ichi bo'shmi? Ish «Bo'sh APKlar» bo'limiga o'tadi." as empty_confirm %}
+          <form method="post" action="{% url 'apk:submission_mark_empty' submission.pk %}" class="inline-form" data-confirm="{{ empty_confirm }}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--empty" title="{% t "APK ichi bo'sh - tahlil qilinadigan narsa yo'q" %}">{% t "Bu bo'sh" %}</button>
+          </form>
+        </div>
+      {% elif submission.apk_type %}
+        <span class="chip chip--type">{{ submission.apk_type_label }}</span>
+        <span class="meta">{{ submission.get_apk_type_display }}</span>
+      {% else %}
+        <p class="muted">{% t "APK turi hali tanlanmagan." %}</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {# --- Topilmalar --- #}
+  <section class="card work-findings">
+    <div class="card__head">
+      <h2>{% t "Topilmalar" %} <span class="meta">({{ finding_total }})</span></h2>
+    </div>
+    <div class="card__body">
+      {% if finding_total %}
+        <div class="findings">
+          {% for group in finding_groups %}
+            <div class="findings__col">
+              <h3>{{ group.label }} <span class="meta">{{ group.items|length }}</span></h3>
+              {% for finding in group.items %}
+                <div class="finding">
+                  <code>{{ finding.value }}</code>
+                  {% if finding.other_count %}
+                    <a class="finding__other" href="#relatedFindings"
+                       title="{% t 'Boshqa APK larda ham uchragan' %}">+{{ finding.other_count }} APK</a>
+                  {% endif %}
+                  <button type="button" class="btn btn--icon" data-copy="{{ finding.value }}"
+                          aria-label="{% t 'Nusxalash' %}" data-copied="{% t 'Nusxalandi' %}" title="{% t 'Nusxalash' %}">&#10697;</button>
+                  {% if can_edit %}
+                    {% t "Qiymat o'chirilsinmi?" as finding_confirm %}
+                    <form method="post" action="{% url 'apk:finding_delete' submission.pk finding.pk %}" class="inline-form" data-confirm="{{ finding_confirm }}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn--icon is-danger" aria-label="{% t "O'chirish" %}" title="{% t "O'chirish" %}">&times;</button>
+                    </form>
+                  {% endif %}
+                </div>
+              {% empty %}
+                <p class="meta">—</p>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">{% t "Hali topilma kiritilmagan." %}</p>
+      {% endif %}
+      {% if finding_matches %}
+        <section class="finding-matches" id="relatedFindings" aria-labelledby="relatedFindingsTitle">
+          <h3 id="relatedFindingsTitle">{% t "Boshqa APKlar bilan bog'lanishlar" %}</h3>
+          <p class="meta">{% t "Shu qiymatlar boshqa APKlarda ham saqlangan. Batafsil havola faqat ochishga ruxsatingiz bor ishlarda chiqadi." %}</p>
+          {% include "apk/_finding_matches.html" with matches=finding_matches %}
+        </section>
+      {% endif %}
+    </div>
+
+    {% if can_edit %}
+      <form method="post" action="{% url 'apk:finding_add' submission.pk %}" class="add-form" id="findingsForm"
+            data-finding-matches-url="{% url 'apk:finding_matches' submission.pk %}">
+        {% csrf_token %}
+        <p class="field__help add-form__hint">{% t "Misollar faqat yo'l-yo'riq uchun. Qiymatni maydonga yozib, Qo'shish tugmasini bosing; saqlangach, Chilonzorga yuborish ochiladi." %}</p>
+        {% if findings_form.non_field_errors %}
+          <div class="add-form__errors">
+            {% for error in findings_form.non_field_errors %}<span class="field__error">{{ error }}</span>{% endfor %}
+          </div>
+        {% endif %}
+        {% for field in findings_form %}
+          <div class="field{% if field.errors %} has-error{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="field__help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}
+            {% for error in field.errors %}<span class="field__error">{{ error }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+        <section class="finding-matches finding-matches--preview" data-finding-preview hidden
+                 aria-live="polite" aria-atomic="true"
+                 data-loading="{% t 'Boshqa APKlar bilan solishtirilmoqda...' %}"
+                 data-error="{% t 'Bog‘lanishlarni tekshirib bo‘lmadi. Qiymatlarni saqlash mumkin; qayta urinib ko‘ring.' %}">
+          <h3>{% t "Kiritilayotgan qiymatlar bo'yicha bog'lanishlar" %}</h3>
+          <div data-finding-preview-results></div>
+        </section>
+        <div class="add-form__submit">
+          <button type="submit" class="btn">{% t "Qo'shish" %}</button>
+        </div>
+      </form>
+    {% endif %}
+  </section>
+
+  {# --- Izoh va tarix --- #}
+  <div class="grid-2">
+    <section class="card">
+      <div class="card__head"><h2>{% t "Tahlil izohi" %}</h2></div>
+      <div class="card__body">
+        {% if can_edit %}
+          <form method="post" action="{% url 'apk:analysis_note' submission.pk %}" class="note-form" data-note-form data-saving="{% t "Saqlanmoqda..." %}" data-saved="{% t "Avtomatik saqlandi" %}" data-failed="{% t "Saqlanmadi. «Saqlash» tugmasini bosing." %}" data-dirty="{% t "Saqlanmagan o'zgarish bor" %}">
+            {% csrf_token %}
+            <div class="field">
+              <label for="{{ note_form.analysis_note.id_for_label }}" class="sr-only">{% t "Tahlil izohi" %}</label>
+              {{ note_form.analysis_note }}
+            </div>
+            <div class="form-actions">
+              <span class="note-form__dirty" data-note-dirty role="status" hidden>{% t "Saqlanmagan o'zgarish bor" %}</span>
+              <button type="submit" class="btn">{% t "Saqlash" %}</button>
+            </div>
+          </form>
+        {% else %}
+          <p>{{ submission.analysis_note|default:"-"|linebreaksbr }}</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head"><h2>{% t "Ish tarixi" %}</h2></div>
+      <div class="card__body">
+        <ul class="history">
+          {% for event in events %}
+            <li>
+              <span class="history__time">{% timeago event.created_at %}</span>
+              <strong>{{ event.action_label }}</strong>{% if event.actor %} · {{ event.actor }}{% endif %}
+              {% if event.review_assignee %}<div class="history__note">{% t "Biriktirilgan xodim" %}: {{ event.review_assignee }}</div>{% endif %}
+              {% if event.note %}<div class="history__note">{{ event.note|linebreaksbr }}</div>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'app/finding-matches.js' %}?v=20261124-1" defer></script>
+{% endblock %}

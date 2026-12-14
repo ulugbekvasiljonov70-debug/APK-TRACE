@@ -1,0 +1,302 @@
+/* Suyuq shisha (iOS uslubi): shaffof yuzalar, suv foni va animatsiyalar.
+   Eng oxirida yuklanadi. light-dark() mavzuni tokens.css dagi color-scheme dan oladi. */
+
+:root {
+  --w-base-1: light-dark(#d8ecfb, #04101f);
+  --w-base-2: light-dark(#eaf3fd, #071a33);
+  --w-base-3: light-dark(#dfe9fb, #0a1230);
+  --w-blob-1: light-dark(rgba(56, 189, 248, 0.5), rgba(14, 130, 200, 0.42));
+  --w-blob-2: light-dark(rgba(129, 140, 248, 0.38), rgba(79, 70, 229, 0.34));
+  --w-blob-3: light-dark(rgba(45, 212, 191, 0.38), rgba(13, 148, 136, 0.32));
+  --w-glass: light-dark(rgba(255, 255, 255, 0.76), rgba(14, 28, 52, 0.76));
+  --w-glass-strong: light-dark(rgba(255, 255, 255, 0.86), rgba(14, 27, 50, 0.86));
+  --w-menu: light-dark(rgba(248, 252, 255, 0.95), rgba(14, 26, 47, 0.95));
+  --w-field: light-dark(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.07));
+  --w-edge: light-dark(rgba(255, 255, 255, 0.85), rgba(180, 220, 255, 0.16));
+  --w-sheen: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2));
+  --w-shadow: light-dark(0 10px 34px rgba(20, 70, 120, 0.11), 0 14px 38px rgba(0, 0, 0, 0.36));
+  --w-light: light-dark(rgba(255, 255, 255, 0.6), rgba(140, 210, 255, 0.12));
+  --w-inner: inset 0 1px 0 var(--w-sheen), inset 0 0 0 0.5px var(--w-edge);
+  --w-tint: light-dark(#0369a1, #7dd3fc);
+  --w-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --w-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --radius-card: 22px;
+  --radius-control: 14px;
+  --glass-radius: 22px;
+  --auth-radius: 32px;
+  --glass-surface: var(--w-glass);
+  --glass-surface-strong: var(--w-glass-strong);
+  --glass-border: var(--w-edge);
+  --c-border: light-dark(rgba(40, 90, 140, 0.16), rgba(150, 200, 255, 0.15));
+  --c-text-2: light-dark(#46536a, #a9b6cb);
+  --glass-text-2: var(--c-text-2);
+}
+
+/* ---- Suv foni ---- */
+body,
+.glass-ui,
+.auth-page {
+  background: linear-gradient(160deg, var(--w-base-1), var(--w-base-2) 55%, var(--w-base-3)) fixed;
+}
+
+.auth-page::before { display: none; }
+
+.water {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.water i { position: absolute; display: block; will-change: transform; }
+
+.water__blob { width: 62vmax; height: 62vmax; border-radius: 50%; }
+.water__blob--1 { top: -24vmax; left: -14vmax; background: radial-gradient(closest-side, var(--w-blob-1), transparent); animation: waterDrift1 26s ease-in-out infinite alternate; }
+.water__blob--2 { top: -8vmax; right: -20vmax; background: radial-gradient(closest-side, var(--w-blob-2), transparent); animation: waterDrift2 32s ease-in-out infinite alternate; }
+.water__blob--3 { bottom: -30vmax; left: 22vmax; background: radial-gradient(closest-side, var(--w-blob-3), transparent); animation: waterDrift3 29s ease-in-out infinite alternate; }
+
+@keyframes waterDrift1 { to { transform: translate3d(22vmax, 12vmax, 0) scale(1.15); } }
+@keyframes waterDrift2 { to { transform: translate3d(-18vmax, 18vmax, 0) scale(0.9); } }
+@keyframes waterDrift3 { to { transform: translate3d(-24vmax, -14vmax, 0) scale(1.12); } }
+
+/* ---- Shisha yuzalar ----
+   Kontent ostidan o'tadigan panellarda haqiqiy blur; kartalar ostidagi fon o'zi yumshoq,
+   shuning uchun ularga blur kerak emas (sahifa tez ishlaydi). */
+.topbar,
+.glass-ui .topbar,
+.auth-page .topbar {
+  border-bottom: 0;
+  background: var(--w-glass);
+  box-shadow: 0 1px 0 var(--w-edge), 0 8px 30px rgba(10, 50, 100, 0.07);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.sidebar {
+  top: calc(var(--topbar-h) + 12px);
+  bottom: 12px;
+  left: 12px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--w-glass);
+  box-shadow: var(--w-inner), var(--w-shadow);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  transition: transform 0.5s var(--w-ease), visibility 0.5s;
+}
+
+@media (min-width: 1401px) {
+  :root[data-sidebar="closed"] .sidebar { transform: translateX(calc(-100% - 24px)); }
+}
+
+@media (max-width: 1400px) {
+  .sidebar { background: var(--w-menu); transform: translateX(calc(-100% - 24px)); }
+}
+
+.sidebar-backdrop { background: rgba(4, 18, 36, 0.32); }
+
+.shell :is(.table-card, .filterbar, .card, .mini-stat, .dash-card, .kpi, .chat, .team-stat, .org-node, .work-head, .work-steps, .send-check),
+.auth-page .auth__card {
+  border-color: transparent;
+  background-color: var(--w-glass);
+  box-shadow: var(--w-inner), var(--w-shadow);
+}
+
+.shell :is(.table-card, .filterbar, .card, .mini-stat, .dash-card, .kpi, .chat, .team-stat, .org-node, .work-head, .work-steps, .send-check) {
+  border-radius: var(--radius-card);
+}
+
+.auth-page .auth__card {
+  background-color: var(--w-glass);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+}
+
+.auth-page .auth__card::before { display: none; }
+
+.shell :is(.legend__panel, .bulk-bar) {
+  border-color: transparent;
+  border-radius: 20px;
+  background: var(--w-menu);
+  box-shadow: var(--w-inner), var(--w-shadow);
+}
+
+.shell :is(.card, .mini-stat, .dash-card, .kpi, .team-stat) {
+  transition: transform 0.45s var(--w-ease), box-shadow 0.45s var(--w-ease);
+}
+
+.is-lit { background-image: radial-gradient(320px circle at var(--mx) var(--my), var(--w-light), transparent 70%) !important; }
+
+@media (hover: hover) {
+  .shell :is(.mini-stat, .kpi, .team-stat):hover { transform: translateY(-3px) scale(1.012); }
+}
+
+/* ---- Tugma va maydonlar ---- */
+.btn,
+.glass-ui .topbar .btn--sm {
+  border-color: transparent;
+  border-radius: 999px;
+  background-color: var(--w-field);
+  box-shadow: var(--w-inner), 0 2px 8px rgba(10, 50, 100, 0.08);
+  transition: transform 0.4s var(--w-spring), background-color 0.25s, box-shadow 0.3s, color 0.2s;
+}
+
+.btn:hover { background-color: var(--w-glass-strong); }
+.btn:active:not(:disabled) { transform: scale(0.94); transition-duration: 0.1s; }
+
+.shell .btn--primary,
+.shell .btn--primary:hover {
+  background: linear-gradient(180deg, #0a78bd, #0358a0);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(3, 105, 180, 0.3);
+}
+
+.shell .btn--primary:hover { filter: brightness(1.08); }
+
+.shell .btn--danger { color: var(--c-danger); }
+
+.form-input,
+.shell :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), textarea, select) {
+  border-radius: var(--radius-control);
+  background-color: var(--w-field);
+  transition: box-shadow 0.3s var(--w-ease), border-color 0.2s, background-color 0.2s;
+}
+
+select option { background: light-dark(#fff, #12203a); color: var(--c-text); }
+
+.status-tab, .filter-chip, .chip { transition: transform 0.4s var(--w-spring), background-color 0.25s; }
+.status-tab:active, .filter-chip:active { transform: scale(0.94); }
+
+/* ---- Menyu: faol band - suyuq kapsula ---- */
+.side-link { border-radius: 16px; }
+.side-link__icon { transition: transform 0.45s var(--w-spring); }
+.side-link:hover .side-link__icon { transform: scale(1.14); }
+.side-link.is-active::before { display: none; }
+.side-link.is-active { color: var(--w-tint); font-weight: var(--fw-semibold); }
+
+.sidebar__glow {
+  right: 0;
+  left: 0;
+  border-radius: 16px;
+  background: var(--w-field);
+  box-shadow: var(--w-inner), 0 4px 14px rgba(10, 70, 130, 0.14);
+  filter: none;
+  transition: transform 0.55s var(--w-spring), opacity 0.25s;
+}
+
+/* ---- Til tugmalari ---- */
+.lang-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(3, 42px);
+  padding: 3px;
+  border-radius: 999px;
+  background: light-dark(rgba(30, 80, 130, 0.1), rgba(255, 255, 255, 0.08));
+  box-shadow: inset 0 1px 3px rgba(10, 40, 80, 0.14);
+}
+
+.lang-switch__btn {
+  position: relative;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--c-text-2);
+  font: inherit;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+
+.lang-switch__btn:hover { color: var(--c-text); }
+.lang-switch__btn[aria-pressed="true"] { color: var(--w-tint); }
+
+.lang-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 42px;
+  height: 30px;
+  border-radius: 999px;
+  background: light-dark(#fff, rgba(150, 205, 255, 0.2));
+  box-shadow: var(--w-inner), 0 3px 10px rgba(10, 50, 100, 0.2);
+  transition: transform 0.5s var(--w-spring);
+}
+
+.lang-switch:has([lang="ru"][aria-pressed="true"]) .lang-switch__thumb { transform: translateX(42px); }
+.lang-switch:has([lang="en"][aria-pressed="true"]) .lang-switch__thumb { transform: translateX(84px); }
+.lang-switch:has(.lang-switch__btn:active) .lang-switch__thumb { scale: 1.1 0.9; }
+
+@media (max-width: 768px) {
+  .has-sidebar .topbar .lang-switch { display: none; }
+  .sidebar__lang .lang-switch { grid-template-columns: repeat(3, 48px); }
+  .sidebar__lang .lang-switch__btn { height: 40px; }
+  .sidebar__lang .lang-switch__thumb { width: 48px; height: 40px; }
+  .sidebar__lang .lang-switch:has([lang="ru"][aria-pressed="true"]) .lang-switch__thumb { transform: translateX(48px); }
+  .sidebar__lang .lang-switch:has([lang="en"][aria-pressed="true"]) .lang-switch__thumb { transform: translateX(96px); }
+}
+
+/* Tor ekranda kirish sahifasi: nom qisqarsin, til tugmalari sig'sin. */
+@media (max-width: 520px) {
+  .auth-page .brand { min-width: 0; flex-shrink: 1; }
+  .auth-page .topbar__inner { gap: var(--sp-2); padding: 0 var(--sp-3); }
+  .auth-page .lang-switch { grid-template-columns: repeat(3, 36px); }
+  .auth-page .lang-switch__thumb { width: 36px; }
+  .auth-page .lang-switch:has([lang="ru"][aria-pressed="true"]) .lang-switch__thumb { transform: translateX(36px); }
+  .auth-page .lang-switch:has([lang="en"][aria-pressed="true"]) .lang-switch__thumb { transform: translateX(72px); }
+}
+
+/* ---- Bosilgandagi suv to'lqini ---- */
+.water-ripple { position: fixed; z-index: 90; overflow: hidden; pointer-events: none; }
+
+.water-ripple span {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 30%, rgba(125, 211, 252, 0.45) 52%, rgba(255, 255, 255, 0.5) 60%, transparent 70%);
+  animation: waterRipple 0.7s var(--w-ease) forwards;
+}
+
+@keyframes waterRipple { from { transform: scale(0); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+
+/* ---- Sahifalar orasida silliq o'tish ---- */
+@view-transition { navigation: auto; }
+
+.topbar { view-transition-name: topbar; }
+.sidebar { view-transition-name: sidebar; }
+
+::view-transition-old(root) { animation: waterOut 0.2s ease both; }
+::view-transition-new(root) { animation: waterIn 0.45s var(--w-ease) both; }
+
+@keyframes waterOut { to { opacity: 0; } }
+@keyframes waterIn { from { opacity: 0; } }
+
+/* Kartalar birin-ketin suzib chiqadi. Faqat "from" berilgan: animatsiya ishlamasa ham ko'rinadi. */
+.shell > :not(.alerts) { animation: waterFloat 0.6s var(--w-ease); }
+.shell > :nth-child(2) { animation-delay: 0.04s; }
+.auth__card { animation: waterFloat 0.8s var(--w-ease); }
+.alert { animation: waterFloat 0.5s var(--w-spring); }
+
+@keyframes waterFloat { from { opacity: 0; translate: 0 16px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .water i, .shell > *, .auth__card, .alert, .water-ripple span { animation: none !important; }
+  .btn, .side-link__icon, .sidebar, .sidebar__glow, .lang-switch__thumb, .shell * { transition: none !important; }
+  @view-transition { navigation: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --w-glass: var(--w-menu); --w-glass-strong: var(--w-menu); }
+}
+
+@media print { .water { display: none; } }
+
+/* Raqamlar ustuni harfma-harf bo'linmasin. */
+.works-table td:nth-child(2), .works-table td.num, .works-table .col-id { white-space: nowrap; overflow-wrap: normal; word-break: normal; }

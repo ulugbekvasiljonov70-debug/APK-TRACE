@@ -1,0 +1,13 @@
+{% load ui_i18n %}
+{# Belgilangan ishlarni biriktirish. Katakchalar jadvalda: form="bulkForm". #}
+<form method="post" action="{% url 'apk:bulk_assign_review' %}" id="bulkForm" class="bulk-bar" data-bulk-form hidden>
+  {% csrf_token %}
+  <input type="hidden" name="qaytish" value="{{ bulk_target }}">
+  <span>{% t "Belgilandi" %}: <strong data-bulk-count>0</strong></span>
+  <label class="sr-only" for="bulkReviewer">{% t "Chilonzor xodimi" %}</label>
+  <select id="bulkReviewer" name="reviewer" class="form-input" required>
+    <option value="">{% t "Xodimni tanlang" %}</option>
+    {% for worker in bulk_reviewers %}<option value="{{ worker.pk }}">{{ worker }} ({{ worker.account.username }})</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn btn--primary">{% t "Biriktirish" %}</button>
+</form>

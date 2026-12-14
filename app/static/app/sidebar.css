@@ -1,0 +1,240 @@
+/* Vertikal menyu. Ranglar tokens.css dagi --side-* dan; urg'u rangi bitta. */
+
+.nav-sprite {
+  position: absolute;
+}
+
+.topbar .nav-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.has-sidebar .topbar__inner {
+  max-width: none;
+  padding-left: var(--sp-5);
+  padding-right: var(--sp-5);
+}
+
+.has-sidebar .topbar .brand {
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.sidebar {
+  position: fixed;
+  top: var(--topbar-h);
+  bottom: 0;
+  left: 0;
+  z-index: 18;
+  width: var(--side-w);
+  overflow-y: auto;
+  padding: var(--sp-3);
+  border-right: 1px solid var(--c-border);
+  background: var(--side-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: transform 0.25s ease, visibility 0.25s;
+  scrollbar-width: thin;
+}
+
+.sidebar__list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar__label {
+  padding: var(--sp-4) var(--sp-3) var(--sp-1);
+  color: var(--c-text-2);
+  font-size: var(--fs-meta);
+  font-weight: var(--fw-medium);
+}
+
+.sidebar__label:first-of-type {
+  padding-top: var(--sp-1);
+}
+
+.side-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-shrink: 0;
+  min-height: 42px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: 10px;
+  color: var(--c-text-2);
+  font-weight: var(--fw-medium);
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+.side-link:hover {
+  color: var(--c-text);
+  text-decoration: none;
+}
+
+.side-link:focus-visible {
+  outline: 2px solid var(--side-accent);
+  outline-offset: -2px;
+}
+
+.side-link__icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.side-link.is-active {
+  color: var(--side-accent);
+}
+
+:root[data-theme="dark"] .side-link:hover,
+:root[data-theme="dark"] .side-link.is-active {
+  text-shadow: 0 0 10px var(--side-neon);
+}
+
+/* Faol bo'limning sekin nafas oluvchi neon chizig'i. */
+.side-link.is-active::before {
+  content: "";
+  position: absolute;
+  top: 20%;
+  bottom: 20%;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--side-accent);
+  box-shadow: 0 0 5px var(--side-accent), 0 0 12px var(--side-neon);
+  animation: lineGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes lineGlow {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+/* Bandlar orasida siljiydigan yumshoq yorug'lik. */
+.sidebar__glow {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  left: 4px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--side-hover), transparent);
+  filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.sidebar__glow.is-visible {
+  opacity: 1;
+}
+
+.side-link__badge {
+  min-width: 24px;
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--side-hover);
+  color: var(--side-accent);
+  font-size: var(--fs-meta);
+  font-weight: var(--fw-semibold);
+  text-align: center;
+  text-shadow: none;
+}
+
+.side-link__badge--danger {
+  background: var(--c-danger-bg);
+  color: var(--c-danger);
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: var(--topbar-h) 0 0;
+  z-index: 17;
+  display: none;
+  border: 0;
+  background: rgba(2, 6, 14, 0.55);
+}
+
+@media (min-width: 1401px) {
+  .has-sidebar .shell {
+    width: auto;
+    max-width: calc(var(--container) + var(--side-w));
+    padding-left: calc(var(--side-w) + var(--sp-6));
+  }
+
+  :root[data-sidebar="closed"] .sidebar {
+    visibility: hidden;
+    transform: translateX(-100%);
+  }
+
+  :root[data-sidebar="closed"] .has-sidebar .shell {
+    max-width: var(--container);
+    padding-left: var(--sp-6);
+  }
+}
+
+@media (max-width: 1400px) {
+  .sidebar {
+    width: min(var(--side-w), 84vw);
+    visibility: hidden;
+    transform: translateX(-100%);
+    background: var(--c-surface);
+  }
+
+  .nav-open .sidebar {
+    visibility: visible;
+    transform: none;
+  }
+
+  .nav-open .sidebar-backdrop {
+    display: block;
+  }
+
+  .nav-open {
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 768px) {
+  .has-sidebar .topbar__inner {
+    gap: var(--sp-3);
+    padding-left: var(--sp-4);
+    padding-right: var(--sp-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .side-link,
+  .sidebar__glow {
+    transition: none;
+  }
+
+  .side-link.is-active::before {
+    animation: none;
+  }
+}
+
+.sidebar__lang {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar__lang {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    margin-top: var(--sp-4);
+    padding: var(--sp-3);
+    border-top: 1px solid var(--c-border);
+    color: var(--c-text-2);
+  }
+
+  .sidebar__lang .lang-select {
+    height: 44px;
+  }
+}

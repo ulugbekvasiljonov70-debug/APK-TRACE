@@ -1,0 +1,159 @@
+{% load static ui_i18n %}<!doctype html>
+<html lang="{{ ui_language }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}{% t "APK tahlil" %}{% endblock %} · Raqamli Qalqon</title>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      /* Saqlangan mavzuni CSS yuklanishidan oldin qo'yish - sahifa "miltillamasin". */
+      try {
+        var savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+        if (localStorage.getItem("sidebar") === "closed") {
+          document.documentElement.setAttribute("data-sidebar", "closed");
+        }
+        if (localStorage.getItem("density") === "compact") {
+          document.documentElement.setAttribute("data-density", "compact");
+        }
+      } catch (error) {}
+    </script>
+    <link rel="preload" href="{% static 'app/fonts/inter-latin.woff2' %}" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="{% static 'app/tokens.css' %}?v=20261202-2" />
+    <link rel="stylesheet" href="{% static 'app/styles.css' %}?v=20261202-2" />
+    <link rel="stylesheet" href="{% static 'app/sidebar.css' %}?v=20261202-2" />
+    <link rel="stylesheet" href="{% static 'app/interface.css' %}?v=20261203-5" />
+    <link rel="stylesheet" href="{% static 'app/cyber-bg.css' %}?v=20261203-2" />
+    <script src="{% static 'app/cyber-bg.js' %}?v=20261203-2" defer></script>
+    <script src="{% static 'app/water.js' %}?v=20261203-1" defer></script>
+    <script src="{% static 'app/ui.js' %}?v=20261202-2" defer></script>
+    {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'app/water.css' %}?v=20261203-3" />
+  </head>
+  <body class="{% if request.user.is_authenticated %}has-sidebar {% endif %}{% block body_class %}{% endblock %}">
+    <div class="water" aria-hidden="true">
+      <i class="water__blob water__blob--1"></i><i class="water__blob water__blob--2"></i><i class="water__blob water__blob--3"></i>
+    </div>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a href="{% url 'app:home' %}" class="brand">
+          {% include "app/_brand_mark.html" %}
+          <span class="brand__text">Raqamli Qalqon <span class="brand__sep">·</span> {% t "APK tahlil" %}</span>
+        </a>
+
+        {% if request.user.is_authenticated %}
+        <button type="button" class="btn btn--icon nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mainNav" aria-label="{% t 'Menyu' %}">&#9776;</button>
+        {% endif %}
+
+        <div class="topbar__right">
+          <button type="button" class="btn btn--icon theme-toggle" data-theme-toggle
+                  aria-label="{% t 'Tungi rejim' %}" title="{% t 'Tungi rejim' %}"
+                  data-label-dark="{% t 'Tungi rejim' %}" data-label-light="{% t 'Kunduzgi rejim' %}">
+            <svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          {% include "app/_lang_switch.html" %}
+
+          {% if request.user.is_authenticated %}
+            {% with profile=request.user.profile %}
+            <span class="user-chip">
+              {% if profile.last_name %}{{ profile.first_name|slice:":1" }}. {{ profile.last_name }}{% else %}{{ profile.first_name|default:request.user.username }}{% endif %}
+              {% if apk_role_label %}<span class="user-chip__role">· {{ apk_role_label }}</span>{% elif request.user.is_staff %}<span class="user-chip__role">· {% t "Admin" %}</span>{% endif %}
+            </span>
+            {% endwith %}
+            <form method="post" action="{% url 'app:logout' %}" class="inline-form">
+              {% csrf_token %}
+              <button type="submit" class="btn btn--sm">{% t "Chiqish" %}</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    {% if request.user.is_authenticated %}
+    <svg class="nav-sprite" aria-hidden="true" width="0" height="0">
+      <symbol id="nav-academy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c3 2.5 7 2.5 10 0v-4.5"/></symbol>
+      <symbol id="nav-works" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+      <symbol id="nav-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></symbol>
+      <symbol id="nav-review" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4"/><path d="M9 14l2 2 4-4"/></symbol>
+      <symbol id="nav-team" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
+      <symbol id="nav-cadets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+      <symbol id="nav-stats" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
+      <symbol id="nav-rating" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 20h8"/></symbol>
+      <symbol id="nav-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+      <symbol id="nav-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 11-5.7M18 14v6M15 17h6"/></symbol>
+      <symbol id="nav-groups" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+    </svg>
+    <button type="button" class="sidebar-backdrop" data-nav-close tabindex="-1" aria-label="{% t 'Menyuni yopish' %}"></button>
+    <nav class="sidebar" id="mainNav" aria-label="{% t 'Asosiy menyu' %}">
+      {% with n=request.resolver_match.url_name %}
+      <div class="sidebar__list" data-nav-list>
+        <span class="sidebar__glow" data-nav-glow aria-hidden="true"></span>
+        {% block nav_extra %}{% endblock %}
+        {% if show_osint_nav or show_apk_nav %}
+        <p class="sidebar__label">{% t "Ishlar" %}</p>
+        {% endif %}
+        {% if show_osint_nav %}
+        <a href="{% url 'apk:osint_tasks' %}" class="side-link{% if n == 'osint_tasks' %} is-active" aria-current="page{% endif %}">
+          <svg class="side-link__icon" aria-hidden="true"><use href="#nav-academy"/></svg><span>{% t "Akademiya" %}</span></a>
+        {% endif %}
+        {% if show_apk_nav %}
+        <a href="{% url 'apk:submission_list' %}" class="side-link{% if n == 'submission_list' or submission and submission.status != 'empty' %} is-active" aria-current="page{% endif %}">
+          <svg class="side-link__icon" aria-hidden="true"><use href="#nav-works"/></svg><span>{% t "APK ishlar" %}</span>{% if apk_returned_count %}<span class="side-link__badge side-link__badge--danger" title="{% t 'Tuzatish uchun qaytarilgan' %}">{% if apk_returned_count > 99 %}99+{% else %}{{ apk_returned_count }}{% endif %}</span>{% elif apk_new_count %}<span class="side-link__badge" title="{% t 'Olinmagan yangi APK' %}">{% if apk_new_count > 99 %}99+{% else %}{{ apk_new_count }}{% endif %}</span>{% endif %}</a>
+        <a href="{% url 'apk:empty_list' %}" class="side-link{% if n == 'empty_list' or submission.status == 'empty' %} is-active" aria-current="page{% endif %}">
+          <svg class="side-link__icon" aria-hidden="true"><use href="#nav-empty"/></svg><span>{% t "Bo'sh APKlar" %}</span></a>
+        {% if show_review_nav %}
+        <a href="{% url 'apk:review_queue' %}" class="side-link{% if n == 'review_queue' %} is-active" aria-current="page{% endif %}">
+          <svg class="side-link__icon" aria-hidden="true"><use href="#nav-review"/></svg><span>{% t "Ko'rib chiqish" %}</span>{% if apk_review_count %}<span class="side-link__badge" title="{% t 'Qaror kutmoqda' %}">{% if apk_review_count > 99 %}99+{% else %}{{ apk_review_count }}{% endif %}</span>{% endif %}</a>
+        {% endif %}
+        {% if is_chilonzor_user or request.user.is_staff %}
+        <p class="sidebar__label">{% t "Jamoa" %}</p>
+        <a href="{% url 'apk:chilonzor_team' %}" class="side-link{% if n == 'chilonzor_team' or n == 'chilonzor_employee_history' %} is-active" aria-current="page{% endif %}">
+          <svg class="side-link__icon" aria-hidden="true"><use href="#nav-team"/></svg><span>{% t "Chilonzor jamoasi" %}</span></a>
+        {% endif %}
+        {% endif %}
+        {% if request.user.is_staff %}
+        <a href="{% url 'apk:kursant_list' %}" class="side-link{% if n == 'kursant_list' or n == 'kursant_create' or n == 'kursant_update' or n == 'kursant_delete' %} is-active" aria-current="page{% endif %}">
+          <svg class="side-link__icon" aria-hidden="true"><use href="#nav-cadets"/></svg><span>{% t "Kursantlar" %}</span></a>
+        {% endif %}
+        <p class="sidebar__label">{% t "Ma'lumot" %}</p>
+        {% if show_apk_nav %}{% if request.user.is_staff or is_chilonzor_user or is_kursant_user or apk_role_label == "MVD" %}
+        <a href="{% url 'apk:dashboard' %}" class="side-link{% if n == 'dashboard' %} is-active" aria-current="page{% endif %}">
+          <svg class="side-link__icon" aria-hidden="true"><use href="#nav-stats"/></svg><span>{% t "Statistika" %}</span></a>
+        {% endif %}{% endif %}
+        {% if show_apk_nav or show_osint_nav or request.user.is_staff %}
+        <a href="{% url 'apk:rating' %}" class="side-link{% if n == 'rating' %} is-active" aria-current="page{% endif %}">
+          <svg class="side-link__icon" aria-hidden="true"><use href="#nav-rating"/></svg><span>{% t "Reyting" %}</span></a>
+        {% endif %}
+        <a href="{% url 'app:message_inbox' %}" class="side-link{% if n == 'message_inbox' or n == 'message_thread' or n == 'message_system' or n == 'message_news' %} is-active" aria-current="page{% endif %}">
+          <svg class="side-link__icon" aria-hidden="true"><use href="#nav-mail"/></svg><span>{% t "Xabarlar" %}</span>{% if message_unread_count %}<span class="side-link__badge">{% if message_unread_count > 99 %}99+{% else %}{{ message_unread_count }}{% endif %}</span>{% endif %}</a>
+        {% if request.user.is_staff %}
+        <p class="sidebar__label">{% t "Boshqaruv" %}</p>
+        <a href="{% url 'app:user_list' %}" class="side-link{% if n == 'user_list' or n == 'user_create' or n == 'user_update' %} is-active" aria-current="page{% endif %}">
+          <svg class="side-link__icon" aria-hidden="true"><use href="#nav-users"/></svg><span>{% t "Foydalanuvchilar" %}</span></a>
+        <a href="{% url 'app:group_list' %}" class="side-link{% if n == 'group_list' or n == 'group_create' or n == 'group_update' %} is-active" aria-current="page{% endif %}">
+          <svg class="side-link__icon" aria-hidden="true"><use href="#nav-groups"/></svg><span>{% t "Guruhlar" %}</span></a>
+        {% endif %}
+      </div>
+      {% endwith %}
+      <div class="sidebar__lang"><span>{% t "Til" %}</span>{% include "app/_lang_switch.html" %}</div>
+    </nav>
+    {% endif %}
+
+    <main class="shell">
+      {% if messages %}
+        <div class="alerts" role="status">
+          {% for message in messages %}
+            <div class="alert {{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    {% block extra_scripts %}{% endblock %}
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{% load ui_i18n %}<form method="post" action="{% url 'app:set_language' %}" class="lang-switch" role="group" aria-label="{% t 'Til' %}" data-lang-switch>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+  <span class="lang-switch__thumb" aria-hidden="true"></span>
+  {% for language in ui_languages %}<button type="submit" name="language" value="{{ language.code }}" class="lang-switch__btn" lang="{{ language.code }}" title="{{ language.label }}" aria-label="{{ language.label }}" aria-pressed="{% if language.code == ui_language %}true{% else %}false{% endif %}">{{ language.code|upper }}</button>{% endfor %}
+</form>

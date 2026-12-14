@@ -1,0 +1,86 @@
+{% load ui_i18n %}
+<section class="card osint-people" id="people">
+  <div class="card__head">
+    <div>
+      <h2>{% t "Aniqlangan shaxslar" %}</h2>
+      {% if person_form %}<p class="meta">{% t "Shaxs aniqlangach, ma'lumotlarini shu yerdan yuboring." %}</p>{% endif %}
+    </div>
+  </div>
+  <div class="card__body">
+    {% if person_form %}
+    <form id="person-form" method="post" action="{% url 'apk:osint_person_create' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% for error in person_form.non_field_errors %}<div class="alert error" role="alert">{{ error }}</div>{% endfor %}
+    </form>
+    {% endif %}
+    {% if person_form or people %}
+    <table class="table osint-people__table">
+      <thead>
+        <tr>
+          <th scope="col">{% t "Rasm" %}</th>
+          <th scope="col">{% t "Telefon raqam va Telegram ID" %}</th>
+          <th scope="col">{% t "Shaxsiy ma'lumotlar" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if person_form %}
+        <tr>
+          <td>{% include "apk/_osint_person_field.html" with field=person_form.photo %}
+            <p class="meta">{% t "JPG, PNG yoki WEBP, 10 MB gacha" %}</p>
+            <img class="osint-people__preview" data-person-preview alt="" hidden />
+          </td>
+          <td>
+            {% include "apk/_osint_person_field.html" with field=person_form.phone %}
+            {% include "apk/_osint_person_field.html" with field=person_form.telegram_id %}
+          </td>
+          <td>
+            {% include "apk/_osint_person_field.html" with field=person_form.personal_info %}
+            <button type="submit" form="person-form" class="btn btn--primary osint-people__send">{% t "Shaxs ma'lumotini yuborish" %}</button>
+          </td>
+        </tr>
+        {% endif %}
+        {% for person in people %}
+        <tr>
+          <td>
+            {% if person.photo %}
+            <a href="{% url 'apk:osint_person_photo' person.pk %}" target="_blank" rel="noopener"><img class="osint-people__photo" src="{% url 'apk:osint_person_photo' person.pk %}" alt="{% t 'Rasm' %}" loading="lazy" /></a>
+            {% else %}<span class="meta">{% t "Rasm yo'q" %}</span>{% endif %}
+          </td>
+          <td>
+            {% if person.phone %}<p>{% t "Telefon raqam" %}: <strong>{{ person.phone }}</strong></p>{% endif %}
+            {% if person.telegram_id %}<p>{% t "Telegram ID" %}: <strong>{{ person.telegram_id }}</strong></p>{% endif %}
+          </td>
+          <td>
+            {{ person.personal_info|linebreaks }}
+            <p class="meta">{{ person.student }} · <time datetime="{{ person.created_at|date:'c' }}">{{ person.created_at|date:"Y-m-d H:i" }}</time></p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+    {% if not people %}<p class="empty">{% t "Hozircha shaxs ma'lumoti yuborilmagan." %}</p>{% endif %}
+    {% if people.has_other_pages %}
+    <nav>
+      {% if people.has_previous %}<a class="btn" href="?people_page={{ people.previous_page_number }}#people">←</a>{% endif %}
+      {{ people.number }} / {{ people.paginator.num_pages }}
+      {% if people.has_next %}<a class="btn" href="?people_page={{ people.next_page_number }}#people">→</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% if person_form %}
+<script>
+  (() => {
+    const input = document.getElementById("{{ person_form.photo.id_for_label }}");
+    const preview = document.querySelector("[data-person-preview]");
+    input.addEventListener("change", () => {
+      if (preview.src) URL.revokeObjectURL(preview.src);
+      const file = input.files[0];
+      preview.hidden = !file;
+      if (file) preview.src = URL.createObjectURL(file);
+      else preview.removeAttribute("src");
+    });
+  })();
+</script>
+{% endif %}

@@ -1,0 +1,47 @@
+{% comment %}
+Umumiy filtr qatori. Har bo'lim o'z `filters` ro'yxatini beradi:
+  filters = [{"name": "holat", "label": "Holat",
+              "options": [{"key": ..., "label": ..., "count": ...}],
+              "selected": "..."}]
+{% endcomment %}
+{% load ui_i18n %}
+{% t "Qidirish..." as default_placeholder %}
+<form method="get" class="filterbar" role="search" data-live-form>
+  {% for item in hidden_filters %}<input type="hidden" name="{{ item.name }}" value="{{ item.value }}">{% endfor %}
+  <label class="filterbar__search">
+    <span class="sr-only">{% t "Qidirish" %}</span>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><line x1="13.5" y1="13.5" x2="18" y2="18"></line></svg>
+    <input type="search" name="q" value="{{ search }}" autocomplete="off" class="form-input"
+           aria-keyshortcuts="/" title="{% t "Qidiruvga o'tish: /" %}"
+           placeholder="{{ search_placeholder|default:default_placeholder }}">
+  </label>
+
+  {% for filter in filters %}
+    <label class="filterbar__select">
+      {{ filter.label }}
+      <select name="{{ filter.name }}" class="form-input">
+        <option value="">{% t "Hammasi" %}</option>
+        {% for option in filter.options %}
+          <option value="{{ option.key }}"{% if option.key == filter.selected %} selected{% endif %}>{{ option.label }}{% if option.count %} ({{ option.count }}){% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>
+  {% endfor %}
+
+  {% if show_unclaimed_shortcut and is_kursant_user and not empty_mode %}
+    <a href="?holat=new&amp;kim=bosh" class="btn{% if request.GET.kim == 'bosh' and request.GET.holat == 'new' %} btn--primary{% endif %}">{% t "Olinmaganlar" %} ({{ apk_new_count }})</a>
+  {% endif %}
+
+  <button type="submit" class="btn">{% t "Qidirish" %}</button>
+  <span class="filterbar__clear" data-live-part="clear">{% if is_filtered %}<a href="{{ request.path }}" class="btn">{% t "Tozalash" %}</a>{% endif %}</span>
+
+  <span class="filterbar__count" data-live-part="count" aria-live="polite">
+    {% t "Natija" %}: <strong>{{ result_count }}</strong>{% if total_count %} / {{ total_count }}{% endif %}
+  </span>
+</form>
+
+<div class="filter-chips" data-live-part="chips">
+  {% for chip in filter_chips %}
+    <a href="{{ chip.url }}" class="filter-chip" aria-label="{% t "Filtrni olib tashlash" %}: {{ chip.label }}">{{ chip.label }} <span aria-hidden="true">&times;</span></a>
+  {% endfor %}
+</div>

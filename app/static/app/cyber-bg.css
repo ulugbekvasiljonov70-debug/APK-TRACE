@@ -1,0 +1,33 @@
+/* Jonli orqa fon (cyber-bg.js): suv fonining ustida, shisha yuzalarning ostida.
+   Fonni kuchaytirish yoki xiralashtirish: --cyber-opacity. */
+
+:root {
+  --cyber-opacity: 0.42;
+  --cyber-login-opacity: 0.7;
+}
+
+:root[data-theme="dark"] {
+  --cyber-opacity: 0.5;
+  --cyber-login-opacity: 0.9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cyber-opacity: 0.5;
+    --cyber-login-opacity: 0.9;
+  }
+}
+
+.cyber-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: var(--cyber-opacity);
+}
+
+.auth-page .cyber-bg { opacity: var(--cyber-login-opacity); }
+
+@media print { .cyber-bg { display: none; } }

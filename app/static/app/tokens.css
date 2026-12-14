@@ -1,0 +1,455 @@
+/* ==========================================================================
+   Raqamli Qalqon · APK tahlil — dizayn tokenlari
+   Loyihadagi barcha rang, shrift, bo'shliq va burchak qiymatlari faqat shu
+   yerda. styles.css bu o'zgaruvchilardan tashqari qiymat ishlatmaydi.
+   ========================================================================== */
+
+/* Inter (SIL Open Font License 1.1) — loyiha ichida, tashqi so'rovsiz. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter-cyrillic-ext.woff2") format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F,
+    U+FE2E-FE2F;
+}
+
+:root {
+  /* --- Ranglar --- */
+  --c-bg: #f5f6f8;
+  --c-surface: #ffffff;
+  --c-border: #e2e5ea;
+  --c-text: #0f1729;
+  --c-text-2: #5a6478;
+  --c-brand: #1e3a5f;
+  --c-brand-hover: #152b47;
+  --c-row-hover: #f0f3f7;
+
+  --c-success: #1d6b3d;
+  --c-success-bg: #e3f4ea;
+  --c-danger: #9b1c1c;
+  --c-danger-bg: #fbe5e5;
+  --c-warning: #7a5600;
+  --c-warning-bg: #fff4d6;
+  --c-info: #0b5f86;
+  --c-info-bg: #e2f2fb;
+  --c-neutral: #5b2a86;
+  --c-neutral-bg: #efe7f7;
+
+  /* --- Shrift --- */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  --fs-page: 24px;    /* 1 — sahifa sarlavhasi */
+  --fs-section: 16px; /* 2 — bo'lim sarlavhasi */
+  --fs-body: 14px;    /* 3 — asosiy matn */
+  --fs-label: 13px;   /* 4 — yorliq */
+  --fs-meta: 13px;    /* 5 — izoh, vaqt, meta */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* --- Bo'shliq --- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  /* --- Burchak, soya, o'lcham --- */
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --radius-tag: 4px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 41, 0.04);
+
+  --topbar-h: 56px;
+  --control-h: 36px;
+  --row-h: 48px;
+  --container: 1440px;
+
+  /* --- Kirish sahifasi (body.auth-page) --- */
+  --auth-bg: #eef2f7;
+  --auth-bg-glow: #ffffff;
+  --auth-topbar: rgba(255, 255, 255, 0.86);
+  --auth-card: rgba(255, 255, 255, 0.94);
+  --auth-card-solid: #ffffff;
+  --auth-card-shadow: 0 12px 32px rgba(15, 23, 41, 0.08);
+  --auth-line: rgba(30, 58, 95, 0.16);
+  --auth-line-strong: rgba(14, 116, 144, 0.42);
+  --auth-accent: #0e7490;
+  --auth-glow: rgba(14, 116, 144, 0.1);
+  --auth-focus: rgba(14, 116, 144, 0.2);
+  --auth-text: #0f1729;
+  --auth-text-2: #5a6478;
+  --auth-input: #f7f9fc;
+  --auth-btn-from: #0e7490;
+  --auth-btn-to: #1e3a5f;
+  --auth-btn-text: #ffffff;
+  --auth-btn-shadow: 0 6px 16px rgba(14, 116, 144, 0.18);
+  --auth-grid: rgba(30, 58, 95, 0.07);
+  --auth-ok: #1d6b3d;
+  --auth-radius: 12px;
+
+  /* --- Shisha uslub (body.glass-ui: jamoa va APK ishlar sahifalari) --- */
+  --glass-bg: #eef2f9;
+  --glass-bg-2: #f7f9fc;
+  --glass-ambient-1: rgba(6, 182, 212, 0.1);
+  --glass-ambient-2: rgba(124, 58, 237, 0.08);
+  --glass-ambient-3: rgba(37, 99, 235, 0.08);
+  --glass-topbar: rgba(255, 255, 255, 0.75);
+  --glass-surface: rgba(255, 255, 255, 0.62);
+  --glass-surface-strong: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(30, 58, 95, 0.12);
+  --glass-sheen: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 10px 30px rgba(15, 23, 41, 0.08);
+  --glass-shadow-hover: 0 16px 36px rgba(15, 23, 41, 0.12);
+  --glass-text: #0f1729;
+  --glass-text-2: #5a6478;
+  --glass-accent: #0e7490;
+  --glass-accent-glow: rgba(6, 182, 212, 0.35);
+  --glass-line: #2563eb;
+  --glass-line-soft: rgba(37, 99, 235, 0.35);
+  --glass-line-glow: rgba(37, 99, 235, 0.3);
+  --glass-input: rgba(255, 255, 255, 0.7);
+  --glass-input-solid: #ffffff;
+  --glass-input-border: rgba(30, 58, 95, 0.16);
+  --glass-focus: rgba(14, 116, 144, 0.18);
+  --glass-btn-from: #0e7490;
+  --glass-btn-to: #0369a1;
+  --glass-btn-text: #ffffff;
+  --glass-btn-glow: rgba(14, 116, 144, 0.25);
+  --glass-avatar-a: #0891b2;
+  --glass-avatar-b: #2563eb;
+  --glass-avatar-c: #7c3aed;
+  --glass-avatar-text: #ffffff;
+  --glass-good: #15803d;
+  --glass-good-bg: rgba(21, 128, 61, 0.08);
+  --glass-low: #b91c1c;
+  --glass-low-bg: rgba(185, 28, 28, 0.07);
+  --glass-radius: 16px;
+  --glass-row-hover: rgba(37, 99, 235, 0.04);
+  --glass-head: rgba(248, 250, 253, 0.94);
+  --glass-on-accent: #ffffff;
+  /* Vertikal menyu: bitta urg'u rangi */
+  --side-w: 248px;
+  --side-bg: rgba(255, 255, 255, 0.82);
+  --side-accent: #0e7490;
+  --side-hover: rgba(14, 116, 144, 0.14);
+  --side-neon: rgba(14, 116, 144, 0.3);
+  /* Diagramma ranglari (dataviz validatori bilan tekshirilgan, holatlar
+     jarayon tartibida: yangi, tahlilda, yuborildi, qaytarildi, qabul). */
+  --chart-new: #6250d6;
+  --chart-progress: #c98500;
+  --chart-sent: #2a78d6;
+  --chart-returned: #e34948;
+  --chart-accepted: #008300;
+  --chart-empty: #94a3b8;
+  --c-empty: #475569;
+  --c-empty-bg: #eef1f5;
+  --chart-series: #2563eb;
+  --chart-grid: rgba(30, 58, 95, 0.1);
+  --chart-axis: rgba(30, 58, 95, 0.24);
+  /* Chat */
+  --chat-wall: rgba(226, 234, 245, 0.55);
+  --chat-wall-dot: rgba(30, 58, 95, 0.08);
+  --chat-theirs: #ffffff;
+  --chat-mine-from: #3b82f6;
+  --chat-mine-to: #6366f1;
+  --chat-mine-text: #ffffff;
+  --chat-mine-meta: rgba(255, 255, 255, 0.8);
+  --chat-read: #ffffff;
+  --chat-bubble-shadow: rgba(15, 23, 41, 0.08);
+  /* Reyting darajalari: to'q qizil -> och qizil -> oq -> och yashil -> to'q yashil */
+  --tier-1: #b91c1c;
+  --tier-2: #f87171;
+  --tier-3: #cbd5e1;
+  --tier-4: #4ade80;
+  --tier-5: #15803d;
+  --tier-0: #94a3b8;
+
+  color-scheme: light;
+}
+
+/* --- Tungi rejim ---
+   Standart: kompyuter sozlamasiga ergashadi. Header'dagi tugma <html data-theme>
+   ni "light" yoki "dark" qilib qo'yadi va tanlov brauzerda saqlanadi.
+   Barcha matn juftliklari kontrasti >= 6:1 (WCAG AA: 4.5:1). */
+:root[data-theme="dark"] {
+  --c-bg: #0f1420;
+  --c-surface: #161c2a;
+  --c-border: #2a3244;
+  --c-text: #e6e9ef;
+  --c-text-2: #9aa3b5;
+  --c-brand: #8db4e8;
+  --c-brand-hover: #a9c7ef;
+  --c-row-hover: #1d2536;
+
+  --c-success: #7fd4a0;
+  --c-success-bg: #16301f;
+  --c-danger: #f19a9a;
+  --c-danger-bg: #3a1b1d;
+  --c-warning: #f0c36b;
+  --c-warning-bg: #33290f;
+  --c-info: #7cc4ea;
+  --c-info-bg: #12293a;
+  --c-neutral: #c8a6ec;
+  --c-neutral-bg: #2a1d3d;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  /* Kirish sahifasi */
+  --auth-bg: #050b15;
+  --auth-bg-glow: #0c1b30;
+  --auth-topbar: rgba(5, 11, 21, 0.82);
+  --auth-card: rgba(9, 19, 34, 0.86);
+  --auth-card-solid: #091322;
+  --auth-card-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), 0 0 36px rgba(92, 207, 230, 0.05);
+  --auth-line: rgba(92, 207, 230, 0.18);
+  --auth-line-strong: rgba(92, 207, 230, 0.45);
+  --auth-accent: #5ccfe6;
+  --auth-glow: rgba(92, 207, 230, 0.12);
+  --auth-focus: rgba(92, 207, 230, 0.22);
+  --auth-text: #e6edf5;
+  --auth-text-2: #93a3b8;
+  --auth-input: #0b1828;
+  --auth-btn-from: #0e7490;
+  --auth-btn-to: #1e4fb8;
+  --auth-btn-text: #ffffff;
+  --auth-btn-shadow: 0 6px 18px rgba(14, 116, 144, 0.22);
+  --auth-grid: rgba(92, 207, 230, 0.06);
+  --auth-ok: #7fd4a0;
+
+  /* Shisha uslub (glass-ui) */
+  --glass-bg: #070d1a;
+  --glass-bg-2: #0d1117;
+  --glass-ambient-1: rgba(34, 211, 238, 0.1);
+  --glass-ambient-2: rgba(124, 58, 237, 0.13);
+  --glass-ambient-3: rgba(37, 99, 235, 0.1);
+  --glass-topbar: rgba(7, 13, 26, 0.72);
+  --glass-surface: rgba(255, 255, 255, 0.04);
+  --glass-surface-strong: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(148, 197, 255, 0.14);
+  --glass-sheen: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --glass-shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.45);
+  --glass-text: #e7edf7;
+  --glass-text-2: #93a1b8;
+  --glass-accent: #22d3ee;
+  --glass-accent-glow: rgba(34, 211, 238, 0.55);
+  --glass-line: #3b82f6;
+  --glass-line-soft: rgba(59, 130, 246, 0.45);
+  --glass-line-glow: rgba(59, 130, 246, 0.7);
+  --glass-input: rgba(255, 255, 255, 0.04);
+  --glass-input-solid: #111a2b;
+  --glass-input-border: rgba(148, 197, 255, 0.16);
+  --glass-focus: rgba(34, 211, 238, 0.22);
+  --glass-btn-from: #0e7490;
+  --glass-btn-to: #0369a1;
+  --glass-btn-text: #ffffff;
+  --glass-btn-glow: rgba(14, 116, 144, 0.4);
+  --glass-avatar-a: #06b6d4;
+  --glass-avatar-b: #2563eb;
+  --glass-avatar-c: #7c3aed;
+  --glass-avatar-text: #ffffff;
+  --glass-good: #4ade80;
+  --glass-good-bg: rgba(74, 222, 128, 0.08);
+  --glass-low: #f87171;
+  --glass-low-bg: rgba(248, 113, 113, 0.08);
+  --glass-row-hover: rgba(148, 197, 255, 0.05);
+  --glass-head: rgba(12, 18, 31, 0.9);
+  --glass-on-accent: #07121f;
+  --side-bg: rgba(9, 15, 28, 0.86);
+  --side-accent: #36cfff;
+  --side-hover: rgba(54, 207, 255, 0.2);
+  --side-neon: rgba(54, 207, 255, 0.65);
+  /* Diagramma ranglari */
+  --chart-new: #9085e9;
+  --chart-progress: #c98500;
+  --chart-sent: #3987e5;
+  --chart-returned: #e66767;
+  --chart-accepted: #008300;
+  --chart-empty: #64748b;
+  --c-empty: #a3acbd;
+  --c-empty-bg: #232b3a;
+  --chart-series: #3b82f6;
+  --chart-grid: rgba(148, 197, 255, 0.08);
+  --chart-axis: rgba(148, 197, 255, 0.2);
+  /* Chat */
+  --chat-wall: rgba(5, 10, 20, 0.35);
+  --chat-wall-dot: rgba(148, 197, 255, 0.06);
+  --chat-theirs: #1a2232;
+  --chat-mine-from: #2563eb;
+  --chat-mine-to: #4f46e5;
+  --chat-mine-text: #ffffff;
+  --chat-mine-meta: rgba(255, 255, 255, 0.72);
+  --chat-read: #7dd3fc;
+  --chat-bubble-shadow: rgba(0, 0, 0, 0.3);
+  /* Reyting darajalari */
+  --tier-1: #dc2626;
+  --tier-2: #fca5a5;
+  --tier-3: #f1f5f9;
+  --tier-4: #86efac;
+  --tier-5: #16a34a;
+  --tier-0: #64748b;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-bg: #0f1420;
+    --c-surface: #161c2a;
+    --c-border: #2a3244;
+    --c-text: #e6e9ef;
+    --c-text-2: #9aa3b5;
+    --c-brand: #8db4e8;
+    --c-brand-hover: #a9c7ef;
+    --c-row-hover: #1d2536;
+
+    --c-success: #7fd4a0;
+    --c-success-bg: #16301f;
+    --c-danger: #f19a9a;
+    --c-danger-bg: #3a1b1d;
+    --c-warning: #f0c36b;
+    --c-warning-bg: #33290f;
+    --c-info: #7cc4ea;
+    --c-info-bg: #12293a;
+    --c-neutral: #c8a6ec;
+    --c-neutral-bg: #2a1d3d;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+    /* Kirish sahifasi */
+    --auth-bg: #050b15;
+    --auth-bg-glow: #0c1b30;
+    --auth-topbar: rgba(5, 11, 21, 0.82);
+    --auth-card: rgba(9, 19, 34, 0.86);
+    --auth-card-solid: #091322;
+    --auth-card-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), 0 0 36px rgba(92, 207, 230, 0.05);
+    --auth-line: rgba(92, 207, 230, 0.18);
+    --auth-line-strong: rgba(92, 207, 230, 0.45);
+    --auth-accent: #5ccfe6;
+    --auth-glow: rgba(92, 207, 230, 0.12);
+    --auth-focus: rgba(92, 207, 230, 0.22);
+    --auth-text: #e6edf5;
+    --auth-text-2: #93a3b8;
+    --auth-input: #0b1828;
+    --auth-btn-from: #0e7490;
+    --auth-btn-to: #1e4fb8;
+    --auth-btn-text: #ffffff;
+    --auth-btn-shadow: 0 6px 18px rgba(14, 116, 144, 0.22);
+    --auth-grid: rgba(92, 207, 230, 0.06);
+    --auth-ok: #7fd4a0;
+
+    /* Shisha uslub (glass-ui) */
+    --glass-bg: #070d1a;
+    --glass-bg-2: #0d1117;
+    --glass-ambient-1: rgba(34, 211, 238, 0.1);
+    --glass-ambient-2: rgba(124, 58, 237, 0.13);
+    --glass-ambient-3: rgba(37, 99, 235, 0.1);
+    --glass-topbar: rgba(7, 13, 26, 0.72);
+    --glass-surface: rgba(255, 255, 255, 0.04);
+    --glass-surface-strong: rgba(255, 255, 255, 0.07);
+    --glass-border: rgba(148, 197, 255, 0.14);
+    --glass-sheen: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --glass-shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.45);
+    --glass-text: #e7edf7;
+    --glass-text-2: #93a1b8;
+    --glass-accent: #22d3ee;
+    --glass-accent-glow: rgba(34, 211, 238, 0.55);
+    --glass-line: #3b82f6;
+    --glass-line-soft: rgba(59, 130, 246, 0.45);
+    --glass-line-glow: rgba(59, 130, 246, 0.7);
+    --glass-input: rgba(255, 255, 255, 0.04);
+    --glass-input-solid: #111a2b;
+    --glass-input-border: rgba(148, 197, 255, 0.16);
+    --glass-focus: rgba(34, 211, 238, 0.22);
+    --glass-btn-from: #0e7490;
+    --glass-btn-to: #0369a1;
+    --glass-btn-text: #ffffff;
+    --glass-btn-glow: rgba(14, 116, 144, 0.4);
+    --glass-avatar-a: #06b6d4;
+    --glass-avatar-b: #2563eb;
+    --glass-avatar-c: #7c3aed;
+    --glass-avatar-text: #ffffff;
+    --glass-good: #4ade80;
+    --glass-good-bg: rgba(74, 222, 128, 0.08);
+    --glass-low: #f87171;
+    --glass-low-bg: rgba(248, 113, 113, 0.08);
+    --glass-row-hover: rgba(148, 197, 255, 0.05);
+    --glass-head: rgba(12, 18, 31, 0.9);
+    --glass-on-accent: #07121f;
+    --side-bg: rgba(9, 15, 28, 0.86);
+    --side-accent: #36cfff;
+    --side-hover: rgba(54, 207, 255, 0.2);
+    --side-neon: rgba(54, 207, 255, 0.65);
+    /* Diagramma ranglari */
+    --chart-new: #9085e9;
+    --chart-progress: #c98500;
+    --chart-sent: #3987e5;
+    --chart-returned: #e66767;
+    --chart-accepted: #008300;
+    --chart-empty: #64748b;
+    --c-empty: #a3acbd;
+    --c-empty-bg: #232b3a;
+    --chart-series: #3b82f6;
+    --chart-grid: rgba(148, 197, 255, 0.08);
+    --chart-axis: rgba(148, 197, 255, 0.2);
+    /* Chat */
+    --chat-wall: rgba(5, 10, 20, 0.35);
+    --chat-wall-dot: rgba(148, 197, 255, 0.06);
+    --chat-theirs: #1a2232;
+    --chat-mine-from: #2563eb;
+    --chat-mine-to: #4f46e5;
+    --chat-mine-text: #ffffff;
+    --chat-mine-meta: rgba(255, 255, 255, 0.72);
+    --chat-read: #7dd3fc;
+    --chat-bubble-shadow: rgba(0, 0, 0, 0.3);
+    /* Reyting darajalari */
+    --tier-1: #dc2626;
+    --tier-2: #fca5a5;
+    --tier-3: #f1f5f9;
+    --tier-4: #86efac;
+    --tier-5: #16a34a;
+    --tier-0: #64748b;
+
+    color-scheme: dark;
+  }
+}

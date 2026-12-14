@@ -1,0 +1,176 @@
+/* Quiet, opaque surfaces for reading the review queue for long periods. */
+.review-page {
+  --glass-bg: var(--c-bg);
+  --glass-surface: var(--c-surface);
+  --glass-surface-strong: var(--c-surface);
+  --glass-head: var(--c-bg);
+  --glass-topbar: var(--c-surface);
+  --glass-border: var(--c-border);
+  --glass-text: var(--c-text);
+  --glass-text-2: var(--c-text-2);
+  --glass-accent: var(--c-brand);
+  --glass-input: var(--c-surface);
+  --glass-input-solid: var(--c-surface);
+  --glass-input-border: var(--c-border);
+  --glass-shadow: none;
+  --glass-shadow-hover: none;
+  background: var(--c-bg);
+}
+
+.review-page .topbar,
+.review-page .table-card,
+.review-page .card,
+.review-page .mini-stat,
+.review-page .filterbar {
+  background: var(--c-surface);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.review-page .status::before,
+.review-page .mini-stat__icon,
+.review-page .decisions__icon,
+.review-page .btn {
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.review-page .page-head__desc,
+.review-page .mini-stat__label {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.review-page.glass-list .table th {
+  height: 52px;
+  padding: 12px 18px;
+  font-size: 0.875rem;
+  font-weight: var(--fw-medium);
+  letter-spacing: normal;
+  text-transform: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.review-page.glass-list .table td {
+  padding: 20px 18px;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.review-page.glass-list .table .col-num {
+  font-size: 0.875rem;
+}
+
+.review-page.glass-list .table .col-count {
+  width: auto;
+}
+
+.review-page.glass-list .table tbody tr.is-overdue td {
+  background: transparent;
+}
+
+.review-page.glass-list .table tbody tr:hover td {
+  background: var(--c-row-hover);
+}
+
+.review-page .file-cell__icon,
+.review-page .assignee .org-avatar {
+  display: none;
+}
+
+.review-page.glass-list .cell-title {
+  max-width: 25rem;
+  font-size: 1rem;
+  font-weight: var(--fw-medium);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.review-page .assignee__name {
+  min-width: 10rem;
+  font-weight: var(--fw-regular);
+  white-space: normal;
+}
+
+.review-page .cell-sub,
+.review-page .date-cell__time {
+  font-size: 0.875rem;
+}
+
+.review-page .date-cell {
+  gap: 4px;
+  font-weight: var(--fw-regular);
+  white-space: nowrap;
+}
+
+.review-page .finds {
+  flex-wrap: nowrap;
+  gap: 14px;
+}
+
+.review-page .find {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.review-page .find__key {
+  font-size: 0.875rem;
+}
+
+.review-page .chip--warn {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-text-2);
+  font-size: 0.875rem;
+  letter-spacing: normal;
+}
+
+.review-page.glass-list .wait,
+.review-page.glass-list tr.is-overdue .wait {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 1rem;
+  font-weight: var(--fw-regular);
+}
+
+.review-page.glass-list .wait {
+  color: var(--c-text-2);
+}
+
+.review-page.glass-list tr.is-overdue .wait {
+  color: var(--c-danger);
+}
+
+.review-page.glass-list .row-actions .btn {
+  height: 38px;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  .review-page.glass-list .table--stack td {
+    height: auto;
+    padding: 8px 0;
+  }
+
+  .review-page .assignee__name {
+    min-width: 0;
+  }
+
+  .review-page.glass-list .table--stack tr.is-overdue {
+    background: var(--c-surface);
+    border-left: 2px solid var(--c-danger);
+  }
+}

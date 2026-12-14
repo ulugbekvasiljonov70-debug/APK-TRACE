@@ -1,0 +1,23 @@
+{% load ui_i18n %}
+{% for match in matches %}
+  <details class="finding-match" open>
+    <summary>
+      <span>{{ match.label }}: <code>{{ match.value }}</code></span>
+      <strong>{% t "{count} ta boshqa APK" count=match.count %}</strong>
+    </summary>
+    <ul class="finding-match__list">
+      {% for item in match.submissions %}
+        <li>
+          <span class="finding-match__file">
+            {% if item.url %}<a href="{{ item.url }}">#{{ item.pk }} · {{ item.file_name }}</a>
+            {% else %}<span>#{{ item.pk }} · {{ item.file_name }}</span>{% endif %}
+          </span>
+          <span class="status {{ item.status_color }}">{{ item.status_label }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if match.remaining %}<p class="meta">{% t "Yana {count} ta APKda uchragan. Eng so'nggi 10 ta ish ko'rsatilgan." count=match.remaining %}</p>{% endif %}
+  </details>
+{% empty %}
+  <p class="meta">{% t "Boshqa APKlarda mos qiymat topilmadi." %}</p>
+{% endfor %}

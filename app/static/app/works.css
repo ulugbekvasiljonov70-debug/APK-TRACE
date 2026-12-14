@@ -1,0 +1,181 @@
+/* Keep every column, including actions, within the works table. */
+.works-page .table-card {
+  max-width: 100%;
+}
+
+.works-page .works-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.works-col--check { width: 42px; }
+.works-col--id { width: 4%; }
+.works-col--file { width: 22%; }
+.works-col--group { width: 12%; }
+.works-col--findings { width: 18%; }
+.works-col--status { width: 13%; }
+.works-col--cadet { width: 13%; }
+.works-col--actions { width: 16%; }
+
+.works-page .works-table .col-num,
+.works-page .works-table .col-count,
+.works-page .works-table .col-action {
+  width: auto;
+  white-space: normal;
+}
+
+.works-page .works-table th,
+.works-page .works-table td {
+  overflow-wrap: anywhere;
+}
+
+.works-page .works-table .file-cell__text,
+.works-page .works-table .group-cell,
+.works-page .works-table .assignee {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.works-page .works-table .cell-title,
+.works-page .works-table .cell-sub > span,
+.works-page .works-table .group-cell__title {
+  overflow-wrap: anywhere;
+}
+
+.works-page .works-table .assignee__name,
+.works-page .works-table .status {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.works-page .works-table .assignee__name {
+  overflow-wrap: anywhere;
+}
+
+.works-page .works-table .row-actions {
+  width: 100%;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.works-page .works-table .row-actions .inline-form {
+  display: block;
+  width: 100%;
+}
+
+.works-page .works-table .row-actions .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  height: auto;
+  padding: 7px 10px;
+  white-space: normal;
+}
+
+/* Yuklab olish - kichik belgi, asosiy amal yonida. */
+.works-page .works-table .row-actions .btn--file {
+  flex: 0 0 38px;
+  width: 38px;
+  padding: 7px;
+  justify-content: center;
+}
+
+.works-page .works-table .row-actions .btn--file .btn__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.works-page .works-table .finds {
+  flex-wrap: nowrap;
+}
+
+.works-page .works-table .find {
+  flex-shrink: 0;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.works-page .works-table .row-actions .btn--sm {
+  white-space: nowrap;
+}
+
+.works-page .works-table .col-num:not([aria-sort]) .sort-link::after {
+  content: none;
+}
+
+@media (max-width: 1024px) {
+  .works-page .works-table thead,
+  .works-page .works-table colgroup {
+    display: none;
+  }
+
+  .works-page .works-table,
+  .works-page .works-table tbody,
+  .works-page .works-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .works-page .works-table tr {
+    padding: 16px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .works-page .works-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .works-page .works-table td {
+    display: grid;
+    grid-template-columns: minmax(88px, 28%) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    width: 100%;
+    height: auto;
+    padding: 7px 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .works-page .works-table td > * {
+    min-width: 0;
+    justify-self: start;
+  }
+
+  .works-page .works-table td::before {
+    content: attr(data-label);
+    color: var(--glass-text-2);
+    font-size: 0.875rem;
+  }
+
+  .works-page .works-table td[data-label=""],
+  .works-page .works-table td.empty {
+    display: block;
+  }
+
+  .works-page .works-table td[data-label=""]::before,
+  .works-page .works-table td.empty::before {
+    content: none;
+  }
+
+  .works-page .works-table .row-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .works-page .works-table .row-actions > :not(.btn--file) {
+    flex: 1 1 140px;
+    width: auto;
+  }
+
+  .works-page .works-table tr:hover td,
+  .works-page .works-table tbody tr[data-href]:hover td:first-child {
+    background: transparent;
+    box-shadow: none;
+  }
+}

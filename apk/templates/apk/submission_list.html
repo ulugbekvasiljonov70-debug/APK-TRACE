@@ -1,0 +1,178 @@
+{% extends "app/base.html" %}
+{% load static ui_i18n %}
+
+{% block title %}{% if empty_mode %}{% t "Bo'sh APKlar" %}{% else %}{% t "APK ishlar" %}{% endif %}{% endblock %}
+{% block body_class %}works-page glass-ui glass-list{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'app/works.css' %}?v=20261202-3" />
+{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    {% if empty_mode %}
+      <h1>{% t "Bo'sh APKlar" %}</h1>
+      <p class="page-head__desc">{% t "Ichi bo'sh chiqqan APKlar. Xato bo'lsa, ishni ochib qaytaring." %}</p>
+    {% else %}
+      <h1>{% t "APK ishlar" %}</h1>
+      <p class="page-head__desc">{% t "Botdan kelgan APKlar va ularning tahlil holati." %}</p>
+    {% endif %}
+  </div>
+  <div class="page-head__actions">
+    <button type="button" class="btn" data-density-toggle aria-pressed="false">{% t "Ixcham ko'rinish" %}</button>
+    <details class="legend">
+      <summary class="btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        {% t "Rang izohi" %}
+      </summary>
+      <div class="legend__panel" role="note">
+        {% for item in legend %}
+          <div class="legend__row">
+            <span class="status {{ item.color }}">{{ item.label }}</span>
+            <span class="legend__hint">{{ item.hint }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </details>
+  </div>
+</header>
+
+<nav class="status-tabs" data-live-part="tabs" aria-label="{% t 'Holat' %}">
+  {% for tab in status_tabs %}
+    <a href="{{ tab.url }}" class="status-tab {{ tab.color }}{% if tab.active %} is-active{% endif %}"{% if tab.active %} aria-current="page"{% endif %}>
+      {% if tab.color %}<span class="status-tab__dot" aria-hidden="true"></span>{% endif %}
+      <span>{{ tab.label }}</span>
+      <span class="status-tab__count">{{ tab.count }}</span>
+    </a>
+  {% endfor %}
+  {% if empty_mode %}
+    <a href="{% url 'apk:submission_list' %}" class="status-tab">
+      <span aria-hidden="true">&larr;</span><span>{% t "Barcha ishlar" %}</span>
+    </a>
+  {% endif %}
+  <a href="{% url 'apk:empty_list' %}" class="status-tab status-tab--empty st-empty{% if empty_mode %} is-active{% endif %}"{% if empty_mode %} aria-current="page"{% endif %}>
+    <span class="status-tab__dot" aria-hidden="true"></span>
+    <span>{% t "Bo'sh APKlar" %}</span>
+    <span class="status-tab__count">{{ empty_count }}</span>
+  </a>
+</nav>
+
+{% include "apk/_toolbar.html" with show_unclaimed_shortcut=True %}
+
+{% if kursant_count == 0 %}
+  <div class="alert warning">
+    {% t "Hali birorta kursant qo'shilmagan - ishlarni olish uchun kursant kerak." %}
+    {% if can_manage %}<a href="{% url 'apk:kursant_create' %}">{% t "Kursant qo'shish" %}</a>{% endif %}
+  </div>
+{% endif %}
+
+{% if can_bulk_assign %}{% include "apk/_bulk_assign.html" with bulk_target="works" %}{% endif %}
+
+<section class="table-card" data-live-part="table">
+  <table class="table table--stack works-table">
+    <colgroup>
+      {% if can_bulk_assign %}<col class="works-col--check" />{% endif %}
+      <col class="works-col--id" />
+      <col class="works-col--file" />
+      <col class="works-col--group" />
+      <col class="works-col--findings" />
+      <col class="works-col--status" />
+      <col class="works-col--cadet" />
+      <col class="works-col--actions" />
+    </colgroup>
+    <thead>
+      <tr>
+        {% if can_bulk_assign %}<th class="col-check" scope="col"><input type="checkbox" data-bulk-all aria-label="{% t 'Hammasini belgilash' %}"></th>{% endif %}
+        <th class="col-num" scope="col"{% if sort.raqam.state %} aria-sort="{{ sort.raqam.state }}"{% endif %}><a href="{{ sort.raqam.url }}" class="sort-link">#</a></th>
+        <th scope="col"{% if sort.fayl.state %} aria-sort="{{ sort.fayl.state }}"{% endif %}><a href="{{ sort.fayl.url }}" class="sort-link">{% t "APK fayl" %}</a></th>
+        <th scope="col"{% if sort.guruh.state %} aria-sort="{{ sort.guruh.state }}"{% endif %}><a href="{{ sort.guruh.url }}" class="sort-link">{% t "Guruh" %}</a></th>
+        <th class="col-count" scope="col" title="{% t 'IP / domen / Telegram ID' %}"{% if sort.topilma.state %} aria-sort="{{ sort.topilma.state }}"{% endif %}><a href="{{ sort.topilma.url }}" class="sort-link">{% t "Topilma" %}</a></th>
+        <th scope="col"{% if sort.holat.state %} aria-sort="{{ sort.holat.state }}"{% endif %}><a href="{{ sort.holat.url }}" class="sort-link">{% t "Holat" %}</a></th>
+        <th scope="col"{% if sort.kursant.state %} aria-sort="{{ sort.kursant.state }}"{% endif %}><a href="{{ sort.kursant.url }}" class="sort-link">{% t "Kursant" %}</a></th>
+        <th class="col-action" scope="col">{% t "Amal" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in submissions %}
+        <tr data-href="{% url 'apk:submission_detail' item.pk %}">
+          {% if can_bulk_assign %}<td class="col-check" data-label="">{% if item.status == "sent" %}<input type="checkbox" form="bulkForm" name="ids" value="{{ item.pk }}" data-bulk-item aria-label="{% t 'Belgilash' %} #{{ item.pk }}">{% endif %}</td>{% endif %}
+          <td class="col-num" data-label="#">{{ item.pk }}</td>
+          <td data-label="{% t 'APK fayl' %}">
+            <div class="file-cell">
+              <span class="file-cell__icon{% if item.is_link %} is-link{% endif %}" aria-hidden="true">
+                {% if item.is_link %}
+                  <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>
+                {% else %}
+                  <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+                {% endif %}
+              </span>
+              <div class="file-cell__text">
+                <a href="{% url 'apk:submission_detail' item.pk %}" class="cell-title">{{ item.file_name }}</a>
+                <span class="cell-sub cell-sub--dots">
+                  <span>{{ item.sender_name|default:"-" }}</span>
+                  {% if item.sender_username_display %}<span>{{ item.sender_username_display }}</span>{% endif %}
+                  <span>{% timeago item.created_at %}</span>
+                  {% if item.duplicate_of_id %}<span class="tag">{% t "takror" %} #{{ item.duplicate_of_id }}</span>{% endif %}
+                </span>
+                {% if item.apk_type %}<span class="chip chip--type" title="{% t 'APK turi' %}: {{ item.get_apk_type_display }}">{{ item.apk_type_label }}</span>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td data-label="{% t 'Guruh' %}">
+            <div class="group-cell">
+              <span class="group-cell__title">{{ item.chat_title|default:"-" }}</span>
+              {% if item.chat_type %}<span class="chip">{{ item.chat_type }}</span>{% endif %}
+            </div>
+          </td>
+          <td class="col-count" data-label="{% t 'Topilma' %}">
+            {% include "apk/_finds.html" %}
+          </td>
+          <td data-label="{% t 'Holat' %}"><span class="status {{ item.status_color }}">{{ item.status_label }}</span></td>
+          <td data-label="{% t 'Kursant' %}">
+            {% if item.assigned_to %}
+              <span class="assignee">
+                {% include "apk/_org_avatar.html" with profile=item.assigned_to %}
+                <span class="assignee__name">{{ item.assigned_to }}</span>
+              </span>
+            {% else %}
+              <span class="assignee--none">{% t "Olinmagan" %}</span>
+            {% endif %}
+          </td>
+          <td class="col-action" data-label="">
+            <div class="row-actions">
+              {% if item.is_link %}
+                <a href="{{ item.source_url }}" class="btn btn--sm btn--file" target="_blank" rel="noopener noreferrer" title="{% t 'Havolani ochish' %}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+                  <span class="btn__label">{% t "Havolani ochish" %}</span>
+                </a>
+              {% else %}
+                <a href="{% url 'apk:submission_download' item.pk %}" class="btn btn--sm btn--file" title="{% t 'APK faylini yuklab olish' %}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                  <span class="btn__label">{% t "Yuklab olish" %}</span>
+                </a>
+              {% endif %}
+              {% if item.status == "new" and not item.assigned_to_id and is_kursant_user %}
+                <form method="post" action="{% url 'apk:submission_claim' item.pk %}" class="inline-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn--sm btn--primary">{% t "Ishni olish" %}</button>
+                </form>
+              {% elif item.assigned_to_id == current_profile.pk and item.is_editable %}
+                <a href="{% url 'apk:submission_detail' item.pk %}" class="btn btn--sm btn--primary">{% t "Davom ettirish" %}</a>
+              {% else %}
+                <a href="{% url 'apk:submission_detail' item.pk %}" class="btn btn--sm">{% t "Ishni ochish" %}</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="empty" data-label="">
+          {% if is_filtered %}{% t "Qidiruv bo'yicha APK topilmadi." %}<br><a href="{{ request.path }}" class="btn btn--sm">{% t "Filtrlarni tozalash" %}</a>
+          {% else %}{% t "Hozircha APK yo'q." %}<br><span class="meta">{% if empty_mode %}{% t "Kursant «Bu bo'sh» tugmasini bosgan ishlar shu yerda chiqadi." %}{% else %}{% t "Yangi APKlar botdan kelganda shu yerda chiqadi." %}{% endif %}</span>{% endif %}
+        </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "apk/_pager.html" %}
+</section>
+{% endblock %}
