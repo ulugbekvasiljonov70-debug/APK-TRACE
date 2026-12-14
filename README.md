@@ -4,7 +4,7 @@
 
 ▶️ **[Watch the demo video](https://youtu.be/LVtjRIAO9hs)**
 
-[![APK TRACE demo](https://img.youtube.com/vi/LVtjRIAO9hs/maxresdefault.jpg)](https://youtu.be/LVtjRIAO9hs)
+[![APK TRACE demo](https://img.youtube.com/vi/LVtjRIAO9hs/hqdefault.jpg)](https://youtu.be/LVtjRIAO9hs)
 
 Built by cadets of the Academy of the Ministry of Internal Affairs of Uzbekistan for cybersecurity analysts, OSINT specialists, and reviewers.
 
