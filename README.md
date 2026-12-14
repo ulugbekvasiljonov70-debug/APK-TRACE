@@ -2,6 +2,10 @@
 
 **A web platform for investigating suspicious Android APKs: intake, cross-case correlation, quality control, and reporting.**
 
+▶️ **[Watch the demo video](https://youtu.be/LVtjRIAO9hs)**
+
+[![APK TRACE demo](https://img.youtube.com/vi/LVtjRIAO9hs/maxresdefault.jpg)](https://youtu.be/LVtjRIAO9hs)
+
 Built by cadets of the Academy of the Ministry of Internal Affairs of Uzbekistan for cybersecurity analysts, OSINT specialists, and reviewers.
 
 > Fraud APKs spread through Telegram are one of the main cyber-fraud channels in Uzbekistan. Analysts used to track them in chats and spreadsheets. The same file got checked again and again, and links between campaigns went unnoticed. APK TRACE puts the whole workflow in one system.
